@@ -204,14 +204,34 @@ int updateCell(int cellState, int livingNeighbors)													// Takes the curr
 	const int reproductionValue = 3;																// Dead cell becomes alive with exactly 3 neighbours
 	const int minSurvivalValue = 2;																	// Live cell survives with 2...
 	const int maxSurvivalValue = 3;																	// ...or 3 neighbours
- 
- 
-	if (cellState == 0 && livingNeighbors == reproductionValue) return 1;							// Birth: if cell is currently dead and exactly 3 neighbours are alive -> becomes alive 
 
-	if (livingNeighbors >= minSurvivalValue && livingNeighbors <= maxSurvivalValue) return 1;		// If a cell (alive or dead) has 2-3 neighbours -> returns 1 (alive) 
- 
- 
-	return 0;																						// Otherwise the cell dies or remains dead
+	// If cell is currently alive:
+	if (cellState == 1)																				
+	{
+		// stays alive only with 2-3 neighbours 
+		if (livingNeighbors >= minSurvivalValue && livingNeighbors <= maxSurvivalValue)				// If living cell has 2-3 neighbours ->
+		{
+			return 1;																				// -> Remains alive
+		}
+		else																						// If living cell does not have 2-3 neighbours ->
+		{
+			return 0;																				// -> Dies 
+		}
+	}
+
+	// If cell is currently dead:
+	else																							
+	{
+		// new birth if exactly 3 neighbours	
+		if (livingNeighbors == reproductionValue)													// If dead cell has exactly 3 neighbours ->
+		{
+			return 1;																				// -> Becomes alive ("birth")
+		}
+		else																						// Otherwise ->
+		{
+			return 0;																				// -> Remains dead 
+		}
+	}
 }
 
 
