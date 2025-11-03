@@ -10,23 +10,26 @@
 
 
 
+
 // NAMESPACE
-using namespace std;																				// Using standard namepsace to clean up code
+using namespace std;																				// Using standard namespace to clean up code
+
 
 
 
 // FUNCTION PROTOTYPES
 vector<int> parseLine(const string& line);															// Takes a CSV line of numbers and converts it into a vector of ints													
 vector<vector<int>> getFileBoard(const string& fileName);											// Opens the CSV file, reads every non-empty line, and builds a 2D grid from the parsed rows
-void displayGrid(const vector<vector<int>>& grid);													// Prints the grid using 0 for live cells and . for dead cells
+void displayGrid(const vector<vector<int>>& grid);													// Prints the grid using 'o' for live cells and '.' for dead cells
 pair<int, int> getLifeCount(const vector<vector<int>>& grid);										// Counts how many total cells are alive vs. dead in the entire grid
-void displayLifeCount(pair<int, int> cellLife);														// Prints the number of living and dead cells on screen 
+void displayLifeCount(const pair<int,int>& cellLife);												// Prints living/dead counts; passed by const reference to avoid copy
 int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row);						// Looks at 8 cells surrounding a given cell and returns how many of them are alive
 bool isInBounds(const vector<vector<int>>& grid, int col, int row, int xDir, int yDir);				// Checks if a neighbour cell exists inside the valid grid boundaries and is not the cell itself
 int updateCell(int cellState, int livingNeighbors);													// Returns the new state (alive or dead) for a single cell based on its current state and its number of living neighbours
-vector<vector<int>> updateStates(const vector<vector<int>> grid);									// Creates a new grid by applying updateCell to every cell of the previous grid
+vector<vector<int>> updateStates(const vector<vector<int>>& grid);									// Takes the current grid by const reference and produces the next generation
 void updateGrid(vector<vector<int>>& grid);															// Replaces previous grid with newly updated grid
  
+
 
 
 // MAIN FUNCTION 
@@ -36,210 +39,217 @@ int main()																							// Program entry point
 	vector<vector<int>> grid;																		// Creates a 2D vector called grid, which will hold the board 
  
  
-	grid = getFileBoard(fileName);																	// Calls the getFileBoard function, which reads the CSV file and converts it into the 2D grid
+	grid = getFileBoard(fileName);																	// Calls the getFileBoard function, which reads the CSV file and converts it into the 2D grid. Expecting only 0/1 values separated by commas with rows of equal lengths.
  
  
-	cout << "\033[2J\033[H";																		// Clears the terminal screen and moves the cursor to the top-left
+	cout << "\033[2J\033[H";																		// Clears screen with ANSI escapes and moves cursor home
 	displayGrid(grid);																				// Prints the starting board to the screen
  
  
-	while (getLifeCount(grid).first > 0)															//
-	{
-		const int interationWaitTime_MS = 500;														//
-		updateGrid(grid);																			//
+	while (getLifeCount(grid).first > 0)															// Loop continues as long as there is at least 1 living cell 
+	{																								// while loop begins
+		const int iterationWaitTimeMs = 500;														// Defines how long each frame should pause for (half a second)
+		updateGrid(grid);																			// Updates the board from one generation to the next
  
  
-		cout << "\033[H";																			//
-		displayGrid(grid);																			//
-		displayLifeCount(getLifeCount(grid));														//
+		cout << "\033[H";																			// Moves cursor back to the top of the screen (to draw over previous frame)
+		displayGrid(grid);																			// Prints the updated board to the screen
+		displayLifeCount(getLifeCount(grid));														// Prints how many cells are currently alive and dead 
  
  
-		this_thread::sleep_for(chrono::milliseconds(interationWaitTime_MS));						//
-	}
+		this_thread::sleep_for(chrono::milliseconds(iterationWaitTimeMs));							// Controls framerate: pauses the program for 500ms before updating again
+	}																								// while loop ends
  
  
-	return 0;																						//
+	return 0;																						// Signals that program finished normally and exits program
 }
+
 
 
 
 // FUNCTION DEFINITIONS
-vector<int> parseLine(const string& line)
+vector<int> parseLine(const string& line)															// Takes one line from the CSV file and returns a vector of ints
 {
-	stringstream stream(line);
-	string cell;
-	vector<int> row;
+	stringstream stream(line);																		// Creates a stringstream object using the line to treat the line as an input string
+	string cell;																					// Temporary string where each cell is stored before being converted
+	vector<int> row;																				// Stores all converted numbers extracted from the line
  
  
-	while (getline(stream, cell, ','))
-	{
-		row.push_back(stoi(cell));
-	}
+	while (getline(stream, cell, ','))																// Reads from the stream until a comma is found (loops once per value in the line)
+	{																								// while loop begins 
+		row.push_back(stoi(cell));																	// Converts the string cell back into an integer using stoi, then appends to the row vector
+	}																								// while loop ends
  
  
-	return row;
+	return row;																						// Returns the finished vector of ints collected from the line 
 }
 
 
 
-vector<vector<int>> getFileBoard(const string& fileName)
+
+vector<vector<int>> getFileBoard(const string& fileName)											// Takes a filename (like "board.csv") and returns a 2D vector representing the whole grid
 {
-	ifstream boardFile(fileName);
-	vector<vector<int>> gridData;
-	string line;
+	ifstream boardFile(fileName);																	// Tries to open a file for reading
+	vector<vector<int>> gridData;																	// Will hold all rows read from the file
+	string line;																					// Temporary string that will store one line at a time while reading 
  
  
-	if (!boardFile.is_open())
+	if (!boardFile.is_open())																		// If the file failed to open ->
 	{
-		cerr << "Error, File Couldn't Be Opened";
-		return gridData;
+		cerr << "Error, File Couldn't Be Opened";													// -> Print an error message to cerr (standard error) 
+		return gridData;																			// -> Return an empty grid 
 	}
  
  
-	while (getline(boardFile, line))
+	while (getline(boardFile, line))																// Loop through the file line-by-line until reaching the end
 	{
-		if (!line.empty())
+		if (!line.empty())																			// Ignores blank lines
+			
 		{
-			gridData.push_back(parseLine(line));
+			gridData.push_back(parseLine(line));													// When line is not empty -> calls parseLine(line) to convert the CSV into a vector of ints, then add that row to the grid
 		}
 	}
  
  
-	boardFile.close();
-	return gridData;
+	boardFile.close();																				// Closes the file when finished reading
+	return gridData;																				// Returns the complete 2D vector
 }
 
 
 
-void displayGrid(const vector<vector<int>>& grid)
+
+void displayGrid(const vector<vector<int>>& grid)													// Takes the 2D grid as a const reference and prints it 
 {
-	for (const auto& row : grid)
+	for (const auto& row : grid)																	// Loops through each row in the grid
+	{																								// Outer for each loop begins
+		for (int val : row)																			// Loops through each cell value in that row
+		{																							// Inner for each loop begins
+			if (val == 1) cout << "o ";																// If cell is alive -> prints "o " (space after helps make the cells look nicer)
+			else cout << ". ";																		// If cell is dead -> prints ". "
+		}																							// Inner for each loop ends
+		cout << '\n';																				// When finished printing one row, starts a new line 
+	}																								// Outer for each loop ends 
+}
+
+
+
+
+void displayLifeCount(const pair<int,int>& cellLife)												// Takes in a pair of variables: first is the number of living cells, second is the number of dead cells 
+{
+	cout << "\033[2K" << "Living Cells : " << cellLife.first << endl;								// Clears the current terminal line and then prints the living cell count
+	cout << "\033[2K" << "Dead Cells : " << cellLife.second << endl;								// Clears the current terminal line again, then prints the dead cell count 
+}
+
+
+
+
+pair<int, int> getLifeCount(const vector<vector<int>>& grid)										// Takes the 2D grid and returns a pair: 1st variable is the number of living cells, 2nd is the number of dead cells
+{
+	int livingCells = 0;																			// Start living cells counter at 0
+	int deadCells = 0;																				// Start dead cells counter at 0
+ 
+ 
+	for (const auto& row : grid)																	// Loops through each row of the grid
+	{																								// Outer for each loop begins
+		for (int cell : row)																		// Loops through each cell in the row 
+		{																							// Inner for each loop begins
+			if (cell == 1) livingCells++;															// If cell is alive (value is 1) -> add 1 to living cells counter
+			else deadCells++;																		// If cell is dead (value is 0) -> add 1 to dead cells counter
+		}																							// Inner for each loop ends
+	}																								// Outer for each loop ends
+ 
+ 
+	return make_pair(livingCells, deadCells);														// Returns the number of living and dead cells as a pair (to organize similar variables)
+}
+
+
+
+
+int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row)							// Takes the grid and a specific cell location and returns how many of the cell's 8 surrounding neighbours are alive
+{
+	int livingNeighbors = 0;																		// Starts the living neighbours counter at 0
+ 
+ 
+	for (int xDir = -1; xDir <= 1; xDir++)															// Column offsets: -1 left, 0 same, +1 right
 	{
-		for (int val : row)
-		{
-			if (val == 1) cout << "o ";
-			else cout << ". ";
-		}
-		cout << '\n';
-	}
-}
-
-
-
-void displayLifeCount(pair<int, int> cellLife)
-{
-	cout << "\033[2K" << "Living Cells : " << cellLife.first << endl;
-	cout << "\033[2K" << "Dead Cells : " << cellLife.second << endl;
-}
-
-
-
-pair<int, int> getLifeCount(const vector<vector<int>>& grid)
-{
-	int livingCells = 0;
-	int deadCells = 0;
- 
- 
-	for (const auto& row : grid)
-	{
-		for (int cell : row)
-		{
-			if (cell == 1) livingCells++;
-			else deadCells++;
-		}
-	}
- 
- 
-	return make_pair(livingCells, deadCells);
-}
-
-
-
-int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row)
-{
-	int livingNeighbors = 0;
- 
- 
-	for (int xDir = -1; xDir <= 1; xDir++)
-	{
-		for (int yDir = -1; yDir <= 1; yDir++)
-		{
-			if (isInBounds(grid, col, row, xDir, yDir))
+		for (int yDir = -1; yDir <= 1; yDir++)														// Row offsets:    -1 up,   0 same, +1 down
+		{																							// for loop begins
+			if (isInBounds(grid, col, row, xDir, yDir))												// If neighbour cell position actually exists in the grid and is not the cell itself ->
 			{
-				if (grid[row + yDir][col + xDir] == 1) livingNeighbors++;
+				if (grid[row + yDir][col + xDir] == 1) livingNeighbors++;							// -> Increase living neighbours counter by 1
 			}
-		}
+		}																							// for loop ends 
 	}
-	return livingNeighbors;
-}
- 
-
-
-bool isInBounds(const vector<vector<int>>& grid, int col, int row, int xDir, int yDir)
-{
-	if (xDir == 0 && yDir == 0) return false;
-	if (row + yDir < 0) return false;
-	if (col + xDir < 0) return false;
-	if (row + yDir >= grid.size()) return false;
-	if (col + xDir >= grid[row + yDir].size()) return false;
-	return true;
+	return livingNeighbors;																			// Returns the number of cell's living neighbours
 }
 
 
 
-int updateCell(int cellState, int livingNeighbors)
+
+bool isInBounds(const vector<vector<int>>& grid, int col, int row, int xDir, int yDir)				// Checks whether a position is valid inside the grid, as well as whether it is the cell's neighbour (not the cell itself)
 {
-	const int reproductionValue = 3;
-	const int minSurvivalValue = 2;
-	const int maxSurvivaleValue = 3;
- 
- 
- 
- 
- 
- 
-	if (cellState == 0 && livingNeighbors == reproductionValue) return 1;
-	
-	if (livingNeighbors >= minSurvivalValue && livingNeighbors <= maxSurvivaleValue) return 1;
- 
- 
-	return 0;
+	if (xDir == 0 && yDir == 0) return false;														// If both directions are 0 -> not a neighbour, the cell itself, returns false 
+	if (row + yDir < 0) return false;																// Off the top edge 
+	if (col + xDir < 0) return false;																// Off the left edge
+	if (row + yDir >= grid.size()) return false;													// Off the bottom edge
+	if (col + xDir >= grid[row + yDir].size()) return false;										// Off the right edge
+	return true;																					// If none of the above happened -> return true (neighbour exists and can be checked)
 }
 
 
 
-vector<vector<int>> updateStates(const vector<vector<int>> grid)
+int updateCell(int cellState, int livingNeighbors)													// Takes the current state of a cell and its number of living neighbours, returns what its state should be next generation
 {
-	vector<vector<int>> updatedGrid;
+	// Rule values 
+	const int reproductionValue = 3;																// Dead cell becomes alive with exactly 3 neighbours
+	const int minSurvivalValue = 2;																	// Live cell survives with 2...
+	const int maxSurvivalValue = 3;																	// ...or 3 neighbours
  
  
-	for (int row = 0; row < grid.size(); row++)
-	{
-		vector<int> updatedRow;
-		for (int col = 0; col < grid[row].size(); col++)
-		{
-			int newState = updateCell(grid[row][col], countLivingNeighbors(grid, col, row));
-			updatedRow.push_back(newState);
-		}
-		updatedGrid.push_back(updatedRow);
-	}
+	if (cellState == 0 && livingNeighbors == reproductionValue) return 1;							// Birth: if cell is currently dead and exactly 3 neighbours are alive -> becomes alive 
+
+	if (livingNeighbors >= minSurvivalValue && livingNeighbors <= maxSurvivalValue) return 1;		// If a cell (alive or dead) has 2-3 neighbours -> returns 1 (alive) 
  
  
-	return updatedGrid;
+	return 0;																						// Otherwise the cell dies or remains dead
 }
 
 
 
-void updateGrid(vector<vector<int>> &grid)
+
+vector<vector<int>> updateStates(const vector<vector<int>>& grid)									// Takes a copy of the entire current grid and produces a brand new grid representing the next generation 
 {
-	vector<vector<int>> updatedGrid = updateStates(grid);
+	vector<vector<int>> updatedGrid;																// Will store the updated grid
  
  
-	for (int row = 0; row < grid.size(); row++)
-	{
-		for (int col = 0; col < grid[row].size(); col++)
-		{
-			grid[row][col] = updatedGrid[row][col];
-		}
-	}
+	for (int row = 0; row < grid.size(); row++)														// Loops through every row index in the original grid 
+	{																								// Outer for loop begins
+		vector<int> updatedRow;																		// Start a fresh row that will hold the newly computed states for this row
+		for (int col = 0; col < grid[row].size(); col++)											// Loop through each column in that row 
+		{																							// Inner for loop begins
+			int newState = updateCell(grid[row][col], countLivingNeighbors(grid, col, row));		// Call updateCell to figure out what cell should become next generation 
+			updatedRow.push_back(newState);															// Push back the new state into the new row
+		}																							// Inner for loop ends 
+		updatedGrid.push_back(updatedRow);															// Once a whole updated row is built, adds it to the updated grid
+	}																								// Outer for loop ends
+ 
+ 
+	return updatedGrid;																				// Return the fully built grid for the next generation 
+}
+
+
+
+
+void updateGrid(vector<vector<int>> &grid)															// Takes the current grid by reference and updates it 
+{
+	vector<vector<int>> updatedGrid = updateStates(grid);											// Call updatedStates to compute the next generation and store it in a temporary grid
+ 
+ 
+	for (int row = 0; row < grid.size(); row++)														// Loops through each row index of the grid
+	{																								// Outer for loop begins
+		for (int col = 0; col < grid[row].size(); col++)											// Loops through each column index of the grid
+		{																							// Inner for loop begins 
+			grid[row][col] = updatedGrid[row][col];													// For each cell position, copy the updated value from the new grid back into the original grid 
+		}																							// Inner for loop ends
+	}																								// Outer for loop ends
 }
