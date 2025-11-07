@@ -1,19 +1,19 @@
 // Libraries 
-#include <iostream>																					// For input and output to the terminal 
-#include <fstream>																					// To read and write files
-#include <vector>																					// Using vectors instead of 2D arrays for dynamic storage
-#include <string>																					// For string manipulations
-#include <sstream>																					// For stoi (converting from string to integer)
-#include <utility>																					// For pairs of variables
-#include <thread>																					// For pausing program between iterations
-#include <chrono>																					// Used to pause program for a specific wait time
-#include <limits>																					// To flush bad input
+#include <iostream>																					// for input and output to the terminal 
+#include <fstream>																					// to read and write files
+#include <vector>																					// using vectors instead of 2D arrays for simpler dynamic storage
+#include <string>																					// for string manipulations
+#include <sstream>																					// for stoi (converting from string to integer)
+#include <utility>																					// for pairs of variables
+#include <thread>																					// for pausing program between iterations
+#include <chrono>																					// used to pause program for a specific wait time
+#include <limits>																					// to flush bad input
 
 
 
 
 // Namespace 
-using namespace std;																				// Using standard namespace to clean up code
+using namespace std;																				// to clean up code
 
 
 
@@ -21,36 +21,36 @@ using namespace std;																				// Using standard namespace to clean up 
 // FUNCTION PROTOTYPES
 
 // James: Running game of life
-vector<int> parseLine(const string& line);															// Takes a CSV line of numbers and converts it into a vector of ints													
-vector<vector<int>> getFileBoard(const string& fileName);											// Opens the CSV file, reads every non-empty line, and builds a 2D grid from the parsed rows
-void displayGrid(const vector<vector<int>>& grid);													// Prints the grid using 'o' for live cells and '.' for dead cells
-pair<int, int> getLifeCount(const vector<vector<int>>& grid);										// Counts how many total cells are alive vs. dead in the entire grid
-void displayLifeCount(const pair<int,int>& cellLife);												// Prints living/dead counts; passed by const reference to avoid copy
-int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row);						// Looks at 8 cells surrounding a given cell and returns how many of them are alive
-bool isInBounds(const vector<vector<int>>& grid, int col, int row, int xDir, int yDir);				// Checks if a neighbour cell exists inside the valid grid boundaries and is not the cell itself
-int updateCell(int cellState, int livingNeighbors);													// Returns the new state (alive or dead) for a single cell based on its current state and its number of living neighbours
-vector<vector<int>> updateStates(const vector<vector<int>>& grid);									// Takes the current grid by const reference and produces the next generation
-void updateGrid(vector<vector<int>>& grid);															// Replaces previous grid with newly updated grid
+vector<int> parseLine(const string& line);															// takes a CSV line of numbers and converts it into a vector of ints													
+vector<vector<int>> getFileBoard(const string& fileName);											// opens the CSV file, reads every non-empty line, and builds a 2D grid from the parsed rows
+void displayGrid(const vector<vector<int>>& grid);													// prints the grid using 'o' for live cells and '.' for dead cells
+pair<int, int> getLifeCount(const vector<vector<int>>& grid);										// counts how many total cells are alive vs. dead in the entire grid
+void displayLifeCount(const pair<int,int>& cellLife);												// prints living/dead counts; passed by const reference to avoid copy
+int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row);						// looks at 8 cells surrounding a given cell and returns how many of them are alive
+bool isInBounds(const vector<vector<int>>& grid, int col, int row, int xDir, int yDir);				// checks if a neighbour cell exists inside the valid grid boundaries and is not the cell itself
+int updateCell(int cellState, int livingNeighbors);													// returns the new state (alive or dead) for a single cell based on its current state and its number of living neighbours
+vector<vector<int>> updateStates(const vector<vector<int>>& grid);									// takes the current grid by const reference and produces the next generation
+void updateGrid(vector<vector<int>>& grid);															// replaces previous grid with newly updated grid
 
 // Simone: Menu
 // --- UI ---
-void showMenu();                                               										// Displays menu
-int  readMenuChoice();                                         										// Reads and returns validated user choice (1–7)
+void showMenu();                                               										// displays menu
+int  readMenuChoice();                                         										// reads and returns validated user choice (1–7)
 
 // --- Options ---
-void displayInitial(const std::vector<std::vector<int>>& initialBoard);    							// (1) Display starting state of the board
+void displayInitial(const std::vector<std::vector<int>>& initialBoard);    							// (1) display starting state of the board
 
-bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard);       						// (2) Load a new board from CSV (passed by reference so it can be modified)
+bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard);       						// (2) load a new board from CSV (passed by reference so it can be modified)
 
-void playGameToHalt(const std::vector<std::vector<int>>& initialBoard);     						// (3) Play the game until it halts, showing each generation
+void playGameToHalt(const std::vector<std::vector<int>>& initialBoard);     						// (3) play the game until it halts, showing each generation
 
-void printSummaryReport(                                                   							// (4) Show summary of all games played
-    const std::vector<int>& aliveList,                                     							// 		a) How many cells were alive at the end
-    const std::vector<int>& deadList,                                      							// 		b) How many were dead
-    const std::vector<int>& yearsList                                      							// 		c) How many years were played
+void printSummaryReport(                                                   							// (4) show summary of all games played
+    const std::vector<int>& aliveList,                                     							// 		a) how many cells were alive at the end
+    const std::vector<int>& deadList,                                      							// 		b) how many were dead
+    const std::vector<int>& yearsList                                      							// 		c) how many years were played
 );
 
-void randomPlayRepeat(                                                     							// (5) Randomly play the game several times
+void randomPlayRepeat(                                                     							// (5) randomly play the game several times
     int numRuns,
     double aliveProbability,
     int rows,
@@ -60,7 +60,7 @@ void randomPlayRepeat(                                                     					
     std::vector<int>& yearsList
 );
 
-void findBestInitial(                                                     							 // (6) Find best initial board by final alive count
+void findBestInitial(                                                     							 // (6) find best initial board by final alive count
     const std::vector<int>& aliveList,
     const std::vector<std::vector<std::vector<int>>>& boardsPlayed
 );
@@ -70,76 +70,70 @@ void findBestInitial(                                                     						
 
 
 // MAIN FUNCTION 
-int main()																							
+int main()
 {
-	// Show menu
-		showMenu();
+	vector<vector<int>> initialBoard = getFileBoard("board.csv");									// initial board is board.csv
+    vector<int> aliveList, deadList, yearsList;       												// summary stats across runs
+    vector<vector<vector<int>>> boardsPlayed;         												// store boards if you need (for "best initial")
 
-	// Get user choice
-		bool running = true;
-		int choice = 0;
-		choice = readMenuChoice();
-		while (running)
-			{
-				
-			switch (choice)
-			{
-				case 1:
-					cout << "You chose 1\n";
-					break;
-				case 2: 
-					cout << "You chose 2\n";
-					break;
-				case 3: 
-					cout << "You chose 3\n";
-					break;
-				case 4:
-					cout << "You chose 4\n";
-					break;
-				case 5:
-					cout << "You chose 5\n";
-					break;
-				case 6:
-					cout << "You chose 6\n";
-					break;
-				case 7:
-					cout << "Goodbye!\n;
-					return 0;
-				default:
-					cout << "ERROR\n";
-					break;
-			}
-			}
+    bool running = true;
 
+    while (running) 
+	{
+        showMenu();
+        int choice = readMenuChoice();
 
-	string fileName = "board.csv";																	// Sets a string variable named fileName to the name of the playing board CSV file 
-	vector<vector<int>> grid;																		// Creates a 2D vector called grid, which will hold the board 
- 
- 
-	grid = getFileBoard(fileName);																	// Calls the getFileBoard function, which reads the CSV file and converts it into the 2D grid. Expecting only 0/1 values separated by commas with rows of equal lengths.
- 
- 
-	cout << "\033[2J\033[H";																		// Clears screen with ANSI escapes and moves cursor home
-	displayGrid(grid);																				// Prints the starting board to the screen
- 
- 
-	while (getLifeCount(grid).first > 0)															// Loop continues as long as there is at least 1 living cell 
-	{																								// while loop begins
-		const int iterationWaitTimeMs = 500;														// Defines how long each frame should pause for (half a second)
-		updateGrid(grid);																			// Updates the board from one generation to the next
- 
- 
-		cout << "\033[H";																			// Moves cursor back to the top of the screen (to draw over previous frame)
-		displayGrid(grid);																			// Prints the updated board to the screen
-		displayLifeCount(getLifeCount(grid));														// Prints how many cells are currently alive and dead 
- 
- 
-		this_thread::sleep_for(chrono::milliseconds(iterationWaitTimeMs));							// Controls framerate: pauses the program for 500ms before updating again
-	}																								// while loop ends
- 
- 
-	return 0;																						// Signals that program finished normally and exits program
+        switch (choice) 
+		{
+            case 1: 																				// Displays current initial state
+                displayInitial(initialBoard);
+                break;
+
+            case 2: 																				// Loads initial from CSV
+                if (loadInitialFromCSV(initialBoard)) 
+				{
+                    cout << "Loaded initial board.\n";
+                } 
+				else 
+				{
+                    cout << "Failed to load board.\n";
+                }
+                break;
+
+            case 3: 																				// Plays to halt (from current initial)
+                playGameToHalt(initialBoard); 														// inside, runs the Life loop using a working copy
+                break;
+
+            case 4: 
+                printSummaryReport(aliveList, deadList, yearsList);									// Prints a summary report of past games
+                break;
+
+            case 5: 																				// Randomly runs according to user inputs
+                // prompt the user here or pass defaults
+                randomPlayRepeat(/*numRuns*/5, /*aliveProb*/0.25, /*rows*/20, /*cols*/30,
+                                 aliveList, deadList, yearsList);
+                break;
+
+            case 6: 																				// Best initial board by final alive count
+                findBestInitial(aliveList, boardsPlayed);
+                break;
+
+            case 7: 																				// Quit
+                cout << "Goodbye!\n";
+                running = false;
+                break;
+
+            default:
+                cout << "ERROR\n";
+                break;
+        }
+
+        cout << "\n"; 																				// space between menu cycles
+    }
+
+    return 0;
 }
+
 
 
 
@@ -396,17 +390,69 @@ int readMenuChoice()																				// Continues asking for input until it r
 // Simone: Menu options 
 void displayInitial(const std::vector<std::vector<int>>& initialBoard)
 {
+	if (initialBoard.empty()) 
+	{
+        cout << "No initial board loaded. Choose option 2 first.\n";
+        return;
+    }
+    displayGrid(initialBoard);
+    displayLifeCount(getLifeCount(initialBoard));
 	return;
 }
 
 bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard)
 {
-	return true;
+	cout << "Enter CSV filename (e.g., board.csv): ";
+    std::string name;
+    if (!(cin >> name)) {
+        cout << "Input error.\n";
+        return false;
+    }
+
+    auto board = getFileBoard(name);
+    if (board.empty()) {
+        cout << "Failed to read board from file.\n";
+        return false;
+    }
+
+    initialBoard = std::move(board);   // now option 3 has data
+    cout << "Loaded initial board.\n";
+    displayGrid(initialBoard);
+    displayLifeCount(getLifeCount(initialBoard));
+    return true;
 }
 
 void playGameToHalt(const std::vector<std::vector<int>>& initialBoard)
 {
-	return;
+    if (initialBoard.empty()) 
+	{
+        cout << "No initial board loaded. Choose option 2 first.\n";
+        return;
+    }
+
+    vector<vector<int>> grid = initialBoard; // working copy
+
+    cout << "\033[2J\033[H";
+    displayGrid(grid);
+
+    int years = 0;
+
+    while (true) 
+	{
+        auto counts = getLifeCount(grid);
+        if (counts.first == 0) break; // halt when no living cells
+
+        updateGrid(grid);
+        years++;
+
+        cout << "\033[H";
+        displayGrid(grid);
+        displayLifeCount(counts);
+
+        this_thread::sleep_for(chrono::milliseconds(500));
+    }
+
+    // TODO: push summary stats (alive at end, dead at end, years) to vectors
 }
 
 void printSummaryReport(                                                   							// (4) Show summary of all games played
