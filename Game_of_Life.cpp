@@ -43,31 +43,34 @@ void showMenu();                                               										// disp
 int  readMenuChoice();                                         										// reads and returns validated user choice (1–7)
 
 // --- Options ---
-void displayInitial(const std::vector<std::vector<int>>& initialBoard);    							// (1) display starting state of the board
+void displayInitial(const vector<vector<int>>& initialBoard);    									// (1) display starting state of the board
 
-bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard);       						// (2) load a new board from CSV (passed by reference so it can be modified)
+bool loadInitialFromCSV(vector<vector<int>>& initialBoard);       									// (2) load a new board from CSV (passed by reference so it can be modified)
 
-void playGameToHalt(const std::vector<std::vector<int>>& initialBoard);     						// (3) play the game until it halts, showing each generation
+void playGameToHalt(const vector<vector<int>>& initialBoard);     									// (3) play the game until it halts, showing each generation
 
-void printSummaryReport(                                                   							// (4) show summary of all games played
-    const std::vector<int>& aliveList,                                     							// 		a) how many cells were alive at the end
-    const std::vector<int>& deadList,                                      							// 		b) how many were dead
-    const std::vector<int>& yearsList                                      							// 		c) how many years were played
+void printSummaryReport																				// (4) show summary of all games played
+(                                                   							
+    const vector<int>& aliveList,                                     								// 		a) how many cells were alive at the end
+    const vector<int>& deadList,                                      								// 		b) how many were dead
+    const vector<int>& yearsList                                      								// 		c) how many years were played
 );
 
-void randomPlayRepeat(                                                     							// (5) randomly play the game several times
+void randomPlayRepeat																				// (5) randomly play the game several times
+(                                                     							
     int numRuns,
     double aliveProbability,
     int rows,
     int cols,
-    std::vector<int>& aliveList,
-    std::vector<int>& deadList,
-    std::vector<int>& yearsList
+    vector<int>& aliveList,
+    vector<int>& deadList,
+    vector<int>& yearsList
 );
 
-void findBestInitial(                                                     							 // (6) find best initial board by final alive count
-    const std::vector<int>& aliveList,
-    const std::vector<std::vector<std::vector<int>>>& boardsPlayed
+void findBestInitial																				// (6) find best initial board by final alive count
+(                                                     							 
+    const vector<int>& aliveList,
+    const vector<vector<vector<int>>>& boardsPlayed
 );
 
  
@@ -82,6 +85,8 @@ int main()
     vector<vector<vector<int>>> boardsPlayed;         												// store boards if you need (for "best initial")
 
     bool running = true;
+
+	cout << "\nHello! Welcome to the game of life in CMPT 1109. ";
 
     do 
 	{
@@ -356,7 +361,7 @@ void updateGrid(vector<vector<int>> &grid)															// takes the current gr
 
 void showMenu()																						// displays menu of options 
 {
-	cout << "\nHello! Welcome to the game of life in CMPT 1109. What would you like to do?" << "\n";
+	cout << "What would you like to do?" << "\n";
 	cout << "--------------------------------------------------------------------------\n";
 	cout << "To display the initial state for the game of life press 1" << "\n";
 	cout << "To load a new initial state from a CSV file into memory press 2" << "\n";
@@ -395,7 +400,7 @@ int readMenuChoice()																				// continues asking for input until it r
 }
 
 // Simone: Menu options 
-void displayInitial(const std::vector<std::vector<int>>& initialBoard)								// option 1: Display initial board
+void displayInitial(const vector<vector<int>>& initialBoard)										// option 1: Display initial board
 {
 	if (initialBoard.empty()) 																		// check if intiial board failed to load 
 	{
@@ -408,9 +413,9 @@ void displayInitial(const std::vector<std::vector<int>>& initialBoard)								//
 	return;
 }
 
-bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard)								// option 2: load a new initial board file from csv
+bool loadInitialFromCSV(vector<vector<int>>& initialBoard)											// option 2: load a new initial board file from csv
 {
-    std::string name;																				// holds filename
+    string name;																					// holds filename
 
 	bool askingForInput = true; 																	// flag for input validation while loop 
 
@@ -445,7 +450,7 @@ bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard)								// o
     return true;																					// return function succeeded 
 }
 
-void playGameToHalt(const std::vector<std::vector<int>>& initialBoard)								// play game until it halts, showing each generation 
+void playGameToHalt(const vector<vector<int>>& initialBoard)								// play game until it halts, showing each generation 
 {
     if (initialBoard.empty()) 																		// check if initial board is empty ->
 	{
@@ -482,7 +487,7 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard)								//
 		// halt if nothing changes
 		if (next == grid)
 		{
-			grid = std::move(next);
+			grid = move(next);
 			years++;
 			cout << "\033[H";
 			displayGrid(grid);
@@ -507,9 +512,9 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard)								//
 
 void printSummaryReport																				// (4) Show summary of all games played
 (                                                   							
-    const std::vector<int>& aliveList,                                     							// 		a) How many cells were alive at the end
-    const std::vector<int>& deadList,                                      							// 		b) How many were dead
-    const std::vector<int>& yearsList                                      							// 		c) How many years were played
+    const vector<int>& aliveList,                                     							// 		a) How many cells were alive at the end
+    const vector<int>& deadList,                                      							// 		b) How many were dead
+    const vector<int>& yearsList                                      							// 		c) How many years were played
 )
 {
 	return;
@@ -521,9 +526,9 @@ void randomPlayRepeat																				// (5) randomly play the game several t
     double aliveProbability,
     int rows,
     int cols,
-    std::vector<int>& aliveList,
-    std::vector<int>& deadList,
-    std::vector<int>& yearsList
+    vector<int>& aliveList,
+    vector<int>& deadList,
+    vector<int>& yearsList
 )
 {
 	return;
@@ -531,8 +536,8 @@ void randomPlayRepeat																				// (5) randomly play the game several t
 
 void findBestInitial																				// (6) find best initial board by final alive count
 (                                                     							 					
-    const std::vector<int>& aliveList,
-    const std::vector<std::vector<std::vector<int>>>& boardsPlayed
+    const vector<int>& aliveList,
+    const vector<vector<vector<int>>>& boardsPlayed
 )
 {
 	return;
