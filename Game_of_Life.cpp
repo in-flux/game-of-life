@@ -525,6 +525,19 @@ void printSummaryReport																				// (4) Show summary of all games play
     const vector<int>& yearsList                                      								// 		c) How many years were played
 )
 {
+	if(aliveList.empty())
+	{
+		cout << "You must play a game before displaying a summary of games played.\n";
+	}
+
+	for (int i = 0; i < aliveList.size(); i++)
+	{
+		cout << "\nGame: " << i << "\n";
+		cout << "Cells alive at end: " << aliveList[i] << "\n";
+		cout << "Cells dead at end: " << aliveList[i] << "\n";
+		cout << "Years before halted: " << yearsList[i] << "\n\n";
+		this_thread::sleep_for(chrono::milliseconds(WAIT_MS));
+	}
 	return;
 }
 
