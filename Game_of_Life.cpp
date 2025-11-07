@@ -363,6 +363,7 @@ void showMenu()																						// Displays menu of options
 	cout << "To quit the program press 7" << "\n";
 	cout << "--------------------------------------------------------------------------\n";
 	cout << "Enter choice (1-7): ";
+	cout.flush();																					// To ensure prompt displays
 	return;
 }
 
