@@ -79,6 +79,9 @@ int main()
 		bool running = true;
 		int choice = 0;
 		choice = readMenuChoice();
+		while (running)
+			{
+				
 			switch (choice)
 			{
 				case 1:
@@ -100,11 +103,12 @@ int main()
 					cout << "You chose 6\n";
 					break;
 				case 7:
-					cout << "You chose 7\n";
-					break;
+					cout << "Goodbye!\n;
+					return 0;
 				default:
 					cout << "ERROR\n";
 					break;
+			}
 			}
 
 
