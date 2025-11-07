@@ -45,7 +45,7 @@ int  readMenuChoice();                                         										// read
 // --- Options ---
 void displayInitial(const vector<vector<int>>& initialBoard);    									// (1) display starting state of the board
 
-bool loadInitialFromCSV(vector<vector<int>>& initialBoard);       									// (2) load a new board from CSV (passed by reference so it can be modified)
+bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName);       									// (2) load a new board from CSV (passed by reference so it can be modified)
 
 void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								// (3) play the game until it halts, showing each generation
                     std::vector<int>& aliveList,
@@ -56,7 +56,8 @@ void printSummaryReport																				// (4) show summary of all games play
 (                                                   							
     const vector<int>& aliveList,                                     								// 		a) how many cells were alive at the end
     const vector<int>& deadList,                                      								// 		b) how many were dead
-    const vector<int>& yearsList                                      								// 		c) how many years were played
+    const vector<int>& yearsList,                                      								// 		c) how many years were 
+	const vector<string>& boardNames																// 		d) name of initial board file 
 );
 
 void randomPlayRepeat																				// (5) randomly play the game several times
@@ -67,13 +68,16 @@ void randomPlayRepeat																				// (5) randomly play the game several t
     int cols,
     vector<int>& aliveList,
     vector<int>& deadList,
-    vector<int>& yearsList
+    vector<int>& yearsList,
+	vector<vector<vector<int>>>& boardsPlayed,   
+    vector<string>& boardNames
 );
 
 void findBestInitial																				// (6) find best initial board by final alive count
 (                                                     							 
     const vector<int>& aliveList,
-    const vector<vector<vector<int>>>& boardsPlayed
+    const vector<vector<vector<int>>>& boardsPlayed,
+	const vector<string>& boardNames
 );
 
  
@@ -83,9 +87,17 @@ void findBestInitial																				// (6) find best initial board by final 
 // Main function
 int main()
 {
-	vector<vector<int>> initialBoard = getFileBoard("board.csv");									// initial board is board.csv
+	string fileName = "board.csv"; 																	// stores the current file name
+	vector<vector<int>> initialBoard = getFileBoard(fileName);										// initial board is board.csv
     vector<int> aliveList, deadList, yearsList;       												// summary stats across runs
-    vector<vector<vector<int>>> boardsPlayed;         												// store boards if you need (for "best initial")
+    vector<vector<vector<int>>> boardsPlayed;         												// store initial boards (for "best initial")
+	vector<string> boardNames;																		// store board file names 
+	if (!initialBoard.empty()) 
+	{
+    boardsPlayed.push_back(initialBoard);
+    boardNames.push_back(fileName); 																// fileName is "board.csv" initially
+	}
+	
 
     bool running = true;
 
@@ -103,8 +115,10 @@ int main()
                 break;
 
             case 2: 																				// loads initial from CSV
-                if (loadInitialFromCSV(initialBoard)) 												// if successful ->
+                if (loadInitialFromCSV(initialBoard, fileName)) 												// if successful ->
 				{
+					boardsPlayed.push_back(initialBoard);
+					boardNames.push_back(fileName);
 					break;
                 } 
 				else 																				// if failed to load ->
@@ -118,17 +132,17 @@ int main()
                 break;
 
             case 4: 
-                printSummaryReport(aliveList, deadList, yearsList);									// prints a summary report of past games
+                printSummaryReport(aliveList, deadList, yearsList, boardNames);									// prints a summary report of past games
                 break;
 
             case 5: 																				// randomly runs according to user inputs
                 // prompt the user here or pass defaults
                 randomPlayRepeat(/*numRuns*/5, /*aliveProb*/0.25, /*rows*/20, /*cols*/30,
-                                 aliveList, deadList, yearsList);
+                                 aliveList, deadList, yearsList, boardsPlayed, boardNames);
                 break;
 
             case 6: 																				// finds best initial board by final alive count
-                findBestInitial(aliveList, boardsPlayed);
+                findBestInitial(aliveList, boardsPlayed, boardNames);
                 break;
 
             case 7: 																				// quit
@@ -415,7 +429,7 @@ void displayInitial(const vector<vector<int>>& initialBoard)										// option 
 	return;
 }
 
-bool loadInitialFromCSV(vector<vector<int>>& initialBoard)											// option 2: load a new initial board file from csv
+bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName)											// option 2: load a new initial board file from csv
 {
     string name;																					// holds filename
 
@@ -446,6 +460,7 @@ bool loadInitialFromCSV(vector<vector<int>>& initialBoard)											// option 2
     }
 
     initialBoard = std::move(board);   																// transfers contents of board into initial board without copying, leaving board empty
+	fileName = name;
     cout << "Loaded initial board.\n";																// output successfully loaded board 
     displayGrid(initialBoard);																		// display new board and begin game
     displayLifeCount(getLifeCount(initialBoard));													// display counts of alive and dead cells 
@@ -520,9 +535,10 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								//
 
 void printSummaryReport																				// (4) Show summary of all games played
 (                                                   							
-    const vector<int>& aliveList,                                     								// 		a) How many cells were alive at the end
-    const vector<int>& deadList,                                      								// 		b) How many were dead
-    const vector<int>& yearsList                                      								// 		c) How many years were played
+    const vector<int>& aliveList,                                     								// 		a) how many cells were alive at the end
+    const vector<int>& deadList,                                      								// 		b) how many were dead
+    const vector<int>& yearsList,                                      								// 		c) how many years were played
+	const vector<string>& boardNames                                     							// 		d) initial board file names
 )
 {
 	if(aliveList.empty())
@@ -532,7 +548,8 @@ void printSummaryReport																				// (4) Show summary of all games play
 
 	for (int i = 0; i < aliveList.size(); i++)
 	{
-		cout << "\nGame: " << i << "\n";
+		cout << "\nGame #: " << i << "\n";
+		cout << "Initial board: " << boardNames[i] << "\n";
 		cout << "Cells alive at end: " << aliveList[i] << "\n";
 		cout << "Cells dead at end: " << aliveList[i] << "\n";
 		cout << "Years before halted: " << yearsList[i] << "\n\n";
@@ -549,7 +566,9 @@ void randomPlayRepeat																				// (5) randomly play the game several t
     int cols,
     vector<int>& aliveList,
     vector<int>& deadList,
-    vector<int>& yearsList
+    vector<int>& yearsList, 
+	vector<vector<vector<int>>>& boardsPlayed,   
+    vector<string>& boardNames
 )
 {
 	return;
@@ -558,8 +577,34 @@ void randomPlayRepeat																				// (5) randomly play the game several t
 void findBestInitial																				// (6) find best initial board by final alive count
 (                                                     							 					
     const vector<int>& aliveList,
-    const vector<vector<vector<int>>>& boardsPlayed
+    const vector<vector<vector<int>>>& boardsPlayed,
+	const vector<string>& boardNames
 )
 {
+	// Check if no games have been played yet 
+	 if (aliveList.empty() || boardsPlayed.empty() || boardNames.empty()) 
+	 {
+        cout << "No games recorded yet. Play at least one game first.\n";
+        return;
+    }
+
+	int maxAlive = aliveList[0];
+	int maxPos = 0; 
+
+	for (int i = 0; i < aliveList.size(); i++)
+	{
+		if (aliveList[i] > maxAlive)
+		{
+			maxPos = i;
+			maxAlive = aliveList[i];
+		}
+	}
+
+	cout << "Best initial board: " << boardNames[maxPos] << "\n";
+	displayGrid(boardsPlayed[maxPos]);
+	cout << "Finished with " << maxAlive << " cells alive\n";
+
+	 
+
 	return;
 }
