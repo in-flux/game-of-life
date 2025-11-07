@@ -8,6 +8,7 @@
 #include <thread>																					// for pausing program between iterations
 #include <chrono>																					// used to pause program for a specific wait time
 #include <limits>																					// to flush bad input
+#include <random>																					// for random number generation 
 
 
 
@@ -50,7 +51,12 @@ bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName);   
 void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								// (3) play the game until it halts, showing each generation
                     std::vector<int>& aliveList,
                     std::vector<int>& deadList,
-                    std::vector<int>& yearsList);     									
+                    std::vector<int>& yearsList);  
+
+void recordRun(const vector<vector<int>>& initialBoard,
+               const string& fileName,
+               vector<vector<vector<int>>>& boardsPlayed,
+               vector<string>& boardNames);
 
 void printSummaryReport																				// (4) show summary of all games played
 (                                                   							
@@ -72,6 +78,8 @@ void randomPlayRepeat																				// (5) randomly play the game several t
 	vector<vector<vector<int>>>& boardsPlayed,   
     vector<string>& boardNames
 );
+
+vector<vector<int>> makeRandomBoard(int rows, int cols, double aliveProbability);
 
 void findBestInitial																				// (6) find best initial board by final alive count
 (                                                     							 
@@ -97,6 +105,7 @@ int main()
     boardsPlayed.push_back(initialBoard);
     boardNames.push_back(fileName); 																// fileName is "board.csv" initially
 	}
+	const int rows = 30, cols = 30;
 	
 
     bool running = true;
@@ -128,18 +137,24 @@ int main()
 					break;				
                 }
             case 3: 																				// plays to halt from current initial board
+				recordRun(initialBoard, fileName, boardsPlayed, boardNames);
                 playGameToHalt(initialBoard, aliveList, deadList, yearsList); 						// inside, runs the Life loop using a working copy
                 break;
 
             case 4: 
-                printSummaryReport(aliveList, deadList, yearsList, boardNames);									// prints a summary report of past games
+                printSummaryReport(aliveList, deadList, yearsList, boardNames);						// prints a summary report of past games
                 break;
 
-            case 5: 																				// randomly runs according to user inputs
-                // prompt the user here or pass defaults
-                randomPlayRepeat(/*numRuns*/5, /*aliveProb*/0.25, /*rows*/20, /*cols*/30,
+            case 5: 	
+				{																					// randomly runs according to user inputs
+				// default values passed to the function 
+				const int DEFAULT_NUM_RUNS = 5; 
+				const double DEFAULT_ALIVE_PROB = 0.25;
+
+                randomPlayRepeat(DEFAULT_NUM_RUNS, DEFAULT_ALIVE_PROB, rows, cols,
                                  aliveList, deadList, yearsList, boardsPlayed, boardNames);
                 break;
+				}
 
             case 6: 																				// finds best initial board by final alive count
                 findBestInitial(aliveList, boardsPlayed, boardNames);
@@ -519,6 +534,7 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								//
         years++;																					// add 1 to years 
 
         cout << "\033[H";																			// move cursor to top left
+		cout << "\n";
         displayGrid(grid);																			// display new grid
         displayLifeCount(getLifeCount(grid));																	// display # of cells alive and dead
 
@@ -533,6 +549,17 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								//
 	yearsList.push_back(yearsPlayed);																// store # of years played in yearsList
 }
 
+void recordRun(const vector<vector<int>>& initialBoard,
+               const string& fileName,
+               vector<vector<vector<int>>>& boardsPlayed,
+               vector<string>& boardNames)
+{
+    if (initialBoard.empty()) return;
+    boardsPlayed.push_back(initialBoard);
+    boardNames.push_back(fileName);
+}
+
+
 void printSummaryReport																				// (4) Show summary of all games played
 (                                                   							
     const vector<int>& aliveList,                                     								// 		a) how many cells were alive at the end
@@ -544,18 +571,74 @@ void printSummaryReport																				// (4) Show summary of all games play
 	if(aliveList.empty())
 	{
 		cout << "You must play a game before displaying a summary of games played.\n";
+		return;
 	}
+
+	if (aliveList.size() != deadList.size() || aliveList.size() != yearsList.size() ||
+    	aliveList.size() != boardNames.size()) 
+	{
+    cout << "Internal mismatch: stats lists have different sizes.\n";
+    return;
+	}
+
 
 	for (int i = 0; i < aliveList.size(); i++)
 	{
 		cout << "\nGame #: " << i << "\n";
 		cout << "Initial board: " << boardNames[i] << "\n";
 		cout << "Cells alive at end: " << aliveList[i] << "\n";
-		cout << "Cells dead at end: " << aliveList[i] << "\n";
+		cout << "Cells dead at end: " << deadList[i] << "\n";
 		cout << "Years before halted: " << yearsList[i] << "\n\n";
 		this_thread::sleep_for(chrono::milliseconds(WAIT_MS));
 	}
 	return;
+}
+
+vector<vector<int>> makeRandomBoard(int rows, int cols, double aliveProbability)
+{
+	// guard against bad input
+	if (rows <= 0)
+	{
+		rows = 1;
+	}
+	if (cols <=0)
+	{
+		cols = 1;
+	}
+	if (aliveProbability < 0.0) 
+	{
+		aliveProbability = 0.0;
+	}
+	if (aliveProbability > 1.0)
+	{
+		aliveProbability = 1.0;
+	}
+
+	// Random number generator
+	random_device rd;
+	default_random_engine eng(rd());
+	std::uniform_real_distribution<double> dist(0.0, 1.0);
+
+	vector<vector<int>> board(rows, vector<int>(cols, 0));
+
+	// Fill grid
+	for (int r = 0; r < rows; ++r)
+	{
+		for (int c = 0; c < cols; ++c)
+		{
+			double randNum = dist(eng);
+			if (randNum < aliveProbability)
+			{
+				board[r][c] = 1;
+			}
+			else
+			{
+				board[r][c] = 0;
+			}
+		}
+	}
+
+	return board;
 }
 
 void randomPlayRepeat																				// (5) randomly play the game several times
@@ -571,6 +654,37 @@ void randomPlayRepeat																				// (5) randomly play the game several t
     vector<string>& boardNames
 )
 {
+	cout << "Input the number of times you'd like to randomly play the game: ";
+    while (!(cin >> numRuns) || numRuns <= 0) 
+	{
+        cout << "Error: please enter an integer > 0.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Try again: ";
+    }
+
+    cout << "Input the probability of a living cell (e.g. 0.25): ";
+    while (!(cin >> aliveProbability) || aliveProbability < 0.0 || aliveProbability > 1.0) 
+	{
+        cout << "Error: please enter a decimal between 0 and 1.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Try again: ";
+    }
+
+	for (int i = 0; i < numRuns; ++i)
+	{
+		auto randBoard = makeRandomBoard(rows, cols, aliveProbability);
+
+		boardsPlayed.push_back(randBoard);
+		string name = ("Random_" + to_string(i+1));
+		boardNames.push_back(name);
+
+		playGameToHalt(randBoard, aliveList, deadList, yearsList);
+	}
+
+	cout << "\nCompleted " << numRuns << " random runs.\n";
+
 	return;
 }
 
