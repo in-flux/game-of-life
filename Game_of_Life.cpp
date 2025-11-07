@@ -79,28 +79,33 @@ int main()
 		bool running = true;
 		int choice = 0;
 		choice = readMenuChoice();
-		while (running)
-		{
 			switch (choice)
 			{
 				case 1:
+					cout << "You chose 1\n";
 					break;
 				case 2: 
+					cout << "You chose 2\n";
 					break;
 				case 3: 
+					cout << "You chose 3\n";
 					break;
 				case 4:
+					cout << "You chose 4\n";
 					break;
 				case 5:
+					cout << "You chose 5\n";
 					break;
 				case 6:
+					cout << "You chose 6\n";
 					break;
 				case 7:
+					cout << "You chose 7\n";
 					break;
 				default:
+					cout << "ERROR\n";
 					break;
 			}
-		}
 
 
 	string fileName = "board.csv";																	// Sets a string variable named fileName to the name of the playing board CSV file 
@@ -369,14 +374,13 @@ int readMenuChoice()																				// Continues asking for input until it r
 	while (running)
 	{
 		if (cin >> choice && 																		// If choice saved and...
-			(choice == 1 || choice == 2 || choice == 3 || choice == 4								// ...is a number from 1-7 ->
-			|| choice == 5 || choice == 6 || choice == 7))
+			(choice >= 1 && choice <= 7))
 			{
 				return choice;																		// -> Return choice to main
 			}
 			else																					// If not ->
 			{
-				cout << "Error: Enter an integer from 1 to 7.\n";									// Error message
+				cout << "Error: Enter choice (1-7): ";												// Error message
 				cin.clear();																		// Clear error flag
 				cin.ignore(numeric_limits<streamsize>::max(), '\n');								// Delete bad input
 			}
