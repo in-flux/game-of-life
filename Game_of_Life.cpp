@@ -47,7 +47,10 @@ void displayInitial(const vector<vector<int>>& initialBoard);    									// (1)
 
 bool loadInitialFromCSV(vector<vector<int>>& initialBoard);       									// (2) load a new board from CSV (passed by reference so it can be modified)
 
-void playGameToHalt(const vector<vector<int>>& initialBoard);     									// (3) play the game until it halts, showing each generation
+void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								// (3) play the game until it halts, showing each generation
+                    std::vector<int>& aliveList,
+                    std::vector<int>& deadList,
+                    std::vector<int>& yearsList);     									
 
 void printSummaryReport																				// (4) show summary of all games played
 (                                                   							
@@ -102,7 +105,6 @@ int main()
             case 2: 																				// loads initial from CSV
                 if (loadInitialFromCSV(initialBoard)) 												// if successful ->
 				{
-                    cout << "Loaded initial board.\n";												// success message 
 					break;
                 } 
 				else 																				// if failed to load ->
@@ -112,7 +114,7 @@ int main()
 					break;				
                 }
             case 3: 																				// plays to halt from current initial board
-                playGameToHalt(initialBoard); 														// inside, runs the Life loop using a working copy
+                playGameToHalt(initialBoard, aliveList, deadList, yearsList); 						// inside, runs the Life loop using a working copy
                 break;
 
             case 4: 
@@ -450,7 +452,10 @@ bool loadInitialFromCSV(vector<vector<int>>& initialBoard)											// option 2
     return true;																					// return function succeeded 
 }
 
-void playGameToHalt(const vector<vector<int>>& initialBoard)								// play game until it halts, showing each generation 
+void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								// (3) play the game until it halts, showing each generation
+                    std::vector<int>& aliveList,
+                    std::vector<int>& deadList,
+                    std::vector<int>& yearsList)								
 {
     if (initialBoard.empty()) 																		// check if initial board is empty ->
 	{
@@ -487,8 +492,6 @@ void playGameToHalt(const vector<vector<int>>& initialBoard)								// play game
 		// halt if nothing changes
 		if (next == grid)
 		{
-			grid = move(next);
-			years++;
 			cout << "\033[H";
 			displayGrid(grid);
 			displayLifeCount(getLifeCount(grid));
@@ -502,19 +505,24 @@ void playGameToHalt(const vector<vector<int>>& initialBoard)								// play game
 
         cout << "\033[H";																			// move cursor to top left
         displayGrid(grid);																			// display new grid
-        displayLifeCount(counts);																	// display # of cells alive and dead
+        displayLifeCount(getLifeCount(grid));																	// display # of cells alive and dead
 
         this_thread::sleep_for(chrono::milliseconds(WAIT_MS));										// wait between iterations 
     }
 
-    // TODO: push summary stats (alive at end, dead at end, years) to vectors
+	auto finalCounts = getLifeCount(grid);															// holds number of cells 1) alive 2) dead at the end
+	int yearsPlayed = years;																		// number of years played before halted
+
+	aliveList.push_back(finalCounts.first);															// store cells alive at the end in aliveList
+	deadList.push_back(finalCounts.second);															// store cells alive at the end in deadList
+	yearsList.push_back(yearsPlayed);																// store # of years played in yearsList
 }
 
 void printSummaryReport																				// (4) Show summary of all games played
 (                                                   							
-    const vector<int>& aliveList,                                     							// 		a) How many cells were alive at the end
-    const vector<int>& deadList,                                      							// 		b) How many were dead
-    const vector<int>& yearsList                                      							// 		c) How many years were played
+    const vector<int>& aliveList,                                     								// 		a) How many cells were alive at the end
+    const vector<int>& deadList,                                      								// 		b) How many were dead
+    const vector<int>& yearsList                                      								// 		c) How many years were played
 )
 {
 	return;
