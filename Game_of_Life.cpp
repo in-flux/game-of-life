@@ -7,6 +7,7 @@
 #include <utility>																					// For pairs of variables
 #include <thread>																					// For pausing program between iterations
 #include <chrono>																					// Used to pause program for a specific wait time
+#include <limits>																					// To flush bad input
 
 
 
@@ -32,11 +33,11 @@ vector<vector<int>> updateStates(const vector<vector<int>>& grid);									// Ta
 void updateGrid(vector<vector<int>>& grid);															// Replaces previous grid with newly updated grid
 
 // Simone: Menu
-// UI
+// --- UI ---
 void showMenu();                                               										// Displays menu
 int  readMenuChoice();                                         										// Reads and returns validated user choice (1–7)
 
-// Options
+// --- Options ---
 void displayInitial(const std::vector<std::vector<int>>& initialBoard);    							// (1) Display starting state of the board
 
 bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard);       						// (2) Load a new board from CSV (passed by reference so it can be modified)
@@ -69,8 +70,39 @@ void findBestInitial(                                                     						
 
 
 // MAIN FUNCTION 
-int main()																							// Program entry point
+int main()																							
 {
+	// Show menu
+		showMenu();
+
+	// Get user choice
+		bool running = true;
+		int choice = 0;
+		choice = readMenuChoice();
+		while (running)
+		{
+			switch (choice)
+			{
+				case 1:
+					break;
+				case 2: 
+					break;
+				case 3: 
+					break;
+				case 4:
+					break;
+				case 5:
+					break;
+				case 6:
+					break;
+				case 7:
+					break;
+				default:
+					break;
+			}
+		}
+
+
 	string fileName = "board.csv";																	// Sets a string variable named fileName to the name of the playing board CSV file 
 	vector<vector<int>> grid;																		// Creates a 2D vector called grid, which will hold the board 
  
@@ -313,14 +345,43 @@ void updateGrid(vector<vector<int>> &grid)															// Takes the current gr
 
 // Simone: Menu UI functions
 
-void showMenu()
+void showMenu()																						// Displays menu of options 
 {
+	cout << "\nHello! Welcome to the game of life in CMPT 1109. What would you like to do?" << "\n";
+	cout << "--------------------------------------------------------------------------\n";
+	cout << "To display the initial state for the game of life press 1" << "\n";
+	cout << "To load a new initial state from a CSV file into memory press 2" << "\n";
+	cout << "To play the game of life with the current initial state press 3" << "\n";
+	cout << "To report summary statistics on all games played press 4" << "\n";
+	cout << "To randomly play the game multiple times press 5" << "\n";
+	cout << "To output the best initial board press 6" << "\n";
+	cout << "To quit the program press 7" << "\n";
+	cout << "--------------------------------------------------------------------------\n";
+	cout << "Enter choice (1-7): ";
 	return;
 }
 
-int readMenuChoice()
+int readMenuChoice()																				// Continues asking for input until it recieves a valid choice
 {
-	return 1;
+	bool running = true;																			// Flag for while loop 
+	int choice = -1;																				// Holds user input
+
+	while (running)
+	{
+		if (cin >> choice && 																		// If choice saved and...
+			(choice == 1 || choice == 2 || choice == 3 || choice == 4								// ...is a number from 1-7 ->
+			|| choice == 5 || choice == 6 || choice == 7))
+			{
+				return choice;																		// -> Return choice to main
+			}
+			else																					// If not ->
+			{
+				cout << "Error: Enter an integer from 1 to 7.\n";									// Error message
+				cin.clear();																		// Clear error flag
+				cin.ignore(numeric_limits<streamsize>::max(), '\n');								// Delete bad input
+			}
+	}
+	return 1;																						// Should not get here -- just to satisfy compiler 
 }
 
 // Simone: Menu options 
