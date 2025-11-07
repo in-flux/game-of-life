@@ -1,4 +1,4 @@
-// LIBRARIES
+// Libraries 
 #include <iostream>																					// For input and output to the terminal 
 #include <fstream>																					// To read and write files
 #include <vector>																					// Using vectors instead of 2D arrays for dynamic storage
@@ -11,14 +11,15 @@
 
 
 
-// NAMESPACE
+// Namespace 
 using namespace std;																				// Using standard namespace to clean up code
 
 
 
 
 // FUNCTION PROTOTYPES
-// Running game of life
+
+// James: Running game of life
 vector<int> parseLine(const string& line);															// Takes a CSV line of numbers and converts it into a vector of ints													
 vector<vector<int>> getFileBoard(const string& fileName);											// Opens the CSV file, reads every non-empty line, and builds a 2D grid from the parsed rows
 void displayGrid(const vector<vector<int>>& grid);													// Prints the grid using 'o' for live cells and '.' for dead cells
@@ -30,11 +31,12 @@ int updateCell(int cellState, int livingNeighbors);													// Returns the n
 vector<vector<int>> updateStates(const vector<vector<int>>& grid);									// Takes the current grid by const reference and produces the next generation
 void updateGrid(vector<vector<int>>& grid);															// Replaces previous grid with newly updated grid
 
-/// --- Menu ---
+// Simone: Menu
+// UI
 void showMenu();                                               										// Displays menu
 int  readMenuChoice();                                         										// Reads and returns validated user choice (1–7)
 
-// --- Menu Options ---
+// Options
 void displayInitial(const std::vector<std::vector<int>>& initialBoard);    							// (1) Display starting state of the board
 
 bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard);       						// (2) Load a new board from CSV (passed by reference so it can be modified)
@@ -102,6 +104,7 @@ int main()																							// Program entry point
 
 
 // FUNCTION DEFINITIONS
+// James: Running game of life 
 vector<int> parseLine(const string& line)															// Takes one line from the CSV file and returns a vector of ints
 {
 	stringstream stream(line);																		// Creates a stringstream object using the line to treat the line as an input string
@@ -306,4 +309,62 @@ void updateGrid(vector<vector<int>> &grid)															// Takes the current gr
 			grid[row][col] = updatedGrid[row][col];													// For each cell position, copy the updated value from the new grid back into the original grid 
 		}																							// Inner for loop ends
 	}																								// Outer for loop ends
+}
+
+// Simone: Menu UI functions
+
+void showMenu()
+{
+	return;
+}
+
+int readMenuChoice()
+{
+	return 1;
+}
+
+// Simone: Menu options 
+void displayInitial(const std::vector<std::vector<int>>& initialBoard)
+{
+	return;
+}
+
+bool loadInitialFromCSV(std::vector<std::vector<int>>& initialBoard)
+{
+	return true;
+}
+
+void playGameToHalt(const std::vector<std::vector<int>>& initialBoard)
+{
+	return;
+}
+
+void printSummaryReport(                                                   							// (4) Show summary of all games played
+    const std::vector<int>& aliveList,                                     							// 		a) How many cells were alive at the end
+    const std::vector<int>& deadList,                                      							// 		b) How many were dead
+    const std::vector<int>& yearsList                                      							// 		c) How many years were played
+)
+{
+	return;
+}
+
+void randomPlayRepeat(                                                     							// (5) Randomly play the game several times
+    int numRuns,
+    double aliveProbability,
+    int rows,
+    int cols,
+    std::vector<int>& aliveList,
+    std::vector<int>& deadList,
+    std::vector<int>& yearsList
+)
+{
+	return;
+}
+
+void findBestInitial(                                                     							 // (6) Find best initial board by final alive count
+    const std::vector<int>& aliveList,
+    const std::vector<std::vector<std::vector<int>>>& boardsPlayed
+)
+{
+	return;
 }
