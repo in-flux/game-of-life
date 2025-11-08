@@ -4,7 +4,7 @@
 #include <vector>																					// using vectors instead of 2D arrays for simpler dynamic storage
 #include <string>																					// for string manipulations
 #include <sstream>																					// for stoi (converting from string to integer)
-#include <utility>																					// for pairs of variables
+#include <utility>																    				// for pairs of variables
 #include <thread>																					// for pausing program between iterations
 #include <chrono>																					// used to pause program for a specific wait time
 #include <limits>																					// to flush bad input
@@ -46,7 +46,7 @@ int  readMenuChoice();                                         										// read
 // --- Options ---
 void displayInitial(const vector<vector<int>>& initialBoard);    									// (1) display starting state of the board
 
-bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName);       									// (2) load a new board from CSV (passed by reference so it can be modified)
+bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName);       				// (2) load a new board from CSV (passed by reference so it can be modified)
 
 void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								// (3) play the game until it halts, showing each generation
                     std::vector<int>& aliveList,
@@ -105,7 +105,7 @@ int main()
     boardsPlayed.push_back(initialBoard);
     boardNames.push_back(fileName); 																// fileName is "board.csv" initially
 	}
-	const int rows = 30, cols = 30;
+	const int rows = 30, cols = 30;																	// accepted number of rows and columns for randomly generated boards
 	
 
     bool running = true;
@@ -137,7 +137,6 @@ int main()
 					break;				
                 }
             case 3: 																				// plays to halt from current initial board
-				recordRun(initialBoard, fileName, boardsPlayed, boardNames);
                 playGameToHalt(initialBoard, aliveList, deadList, yearsList); 						// inside, runs the Life loop using a working copy
                 break;
 
@@ -444,7 +443,7 @@ void displayInitial(const vector<vector<int>>& initialBoard)										// option 
 	return;
 }
 
-bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName)											// option 2: load a new initial board file from csv
+bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName)						// option 2: load a new initial board file from csv
 {
     string name;																					// holds filename
 
@@ -496,7 +495,6 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								//
     vector<vector<int>> grid = initialBoard; 														// working copy
 
     cout << "\033[2J\033[H";																		// clear the screen and move the cursor to the top left corner 
-    displayGrid(grid);																				// display the grid 
 
     int years = 0;																					// stores the number of generations, beginning at 0
 	const int MAX_YEARS = 30;																		// maximum number of loops 
@@ -533,10 +531,9 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								//
         updateGrid(grid);																			// replace old grid with new grid
         years++;																					// add 1 to years 
 
-        cout << "\033[H";																			// move cursor to top left
-		cout << "\n";
+        system("clear");																			// clears terminal
         displayGrid(grid);																			// display new grid
-        displayLifeCount(getLifeCount(grid));																	// display # of cells alive and dead
+        displayLifeCount(getLifeCount(grid));														// display # of cells alive and dead
 
         this_thread::sleep_for(chrono::milliseconds(WAIT_MS));										// wait between iterations 
     }
@@ -584,7 +581,7 @@ void printSummaryReport																				// (4) Show summary of all games play
 
 	for (int i = 0; i < aliveList.size(); i++)
 	{
-		cout << "\nGame #: " << i << "\n";
+		cout << "\nGame #: " << (i + 1) << "\n";
 		cout << "Initial board: " << boardNames[i] << "\n";
 		cout << "Cells alive at end: " << aliveList[i] << "\n";
 		cout << "Cells dead at end: " << deadList[i] << "\n";
