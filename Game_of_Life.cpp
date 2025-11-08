@@ -124,7 +124,7 @@ int main()
                 break;
 
             case 2: 																				// loads initial from CSV
-                if (loadInitialFromCSV(initialBoard, fileName)) 												// if successful ->
+                if (loadInitialFromCSV(initialBoard, fileName)) 									// if successful ->
 				{
 					boardsPlayed.push_back(initialBoard);
 					boardNames.push_back(fileName);
