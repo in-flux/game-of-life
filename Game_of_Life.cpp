@@ -187,7 +187,7 @@ int main()
 
 
 // Function definitions 
-// James: Running game of life 
+// Running game of life 
 vector<int> parseLine(const string& line)															// takes one line from the CSV file and returns a vector of ints
 {
 	stringstream stream(line);																		// creates a stringstream object using the line to treat the line as an input string
@@ -196,9 +196,9 @@ vector<int> parseLine(const string& line)															// takes one line from t
  
  
 	while (getline(stream, cell, ','))																// reads from the stream until a comma is found (loops once per value in the line)
-	{																								// while loop begins 
-		row.push_back(stoi(cell));																	// converts the string cell back into an integer using stoi, then appends to the row vector
-	}																								// while loop ends
+	{																								
+		row.push_back(stoi(cell));																	// converts the string cell back into an integer, then appends to the row vector
+	}																								
  
  
 	return row;																						// returns the finished vector of ints collected from the line 
@@ -210,7 +210,7 @@ vector<int> parseLine(const string& line)															// takes one line from t
 vector<vector<int>> getFileBoard(const string& fileName)											// takes a filename (like "board.csv") and returns a 2D vector representing the whole grid
 {
 	ifstream boardFile(fileName);																	// tries to open a file for reading
-	vector<vector<int>> gridData;																	// till hold all rows read from the file
+	vector<vector<int>> gridData;																	// holds all rows read from the file
 	string line;																					// temporary string that will store one line at a time while reading 
  
  
@@ -363,15 +363,15 @@ vector<vector<int>> updateStates(const vector<vector<int>>& grid)									// tak
  
  
 	for (int row = 0; row < grid.size(); row++)														// loops through every row index in the original grid 
-	{																								// outer for loop begins
+	{																								
 		vector<int> updatedRow;																		// start a fresh row that will hold the newly computed states for this row
-		for (int col = 0; col < grid[row].size(); col++)											// loop through each column in that row 
-		{																							// inner for loop begins
+		for (int col = 0; col < grid[row].size(); col++)											
+		{																							
 			int newState = updateCell(grid[row][col], countLivingNeighbors(grid, col, row));		// call updateCell to figure out what cell should become next generation 
 			updatedRow.push_back(newState);															// push back the new state into the new row
-		}																							// inner for loop ends 
+		}																							
 		updatedGrid.push_back(updatedRow);															// once a whole updated row is built, adds it to the updated grid
-	}																								// outer for loop ends
+	}																								
  
  
 	return updatedGrid;																				// return the fully built grid for the next generation 
@@ -386,15 +386,15 @@ void updateGrid(vector<vector<int>> &grid)															// takes the current gr
  
  
 	for (int row = 0; row < grid.size(); row++)														// loops through each row index of the grid
-	{																								// outer for loop begins
+	{																								
 		for (int col = 0; col < grid[row].size(); col++)											// loops through each column index of the grid
-		{																							// inner for loop begins 
+		{																							
 			grid[row][col] = updatedGrid[row][col];													// for each cell position, copy the updated value from the new grid back into the original grid 
-		}																							// inner for loop ends
-	}																								// outer for loop ends
+		}																							
+	}																								
 }
 
-// Simone: Menu UI functions
+// Menu UI functions
 
 void showMenu()																						 
 {
@@ -409,6 +409,7 @@ void showMenu()
 	cout << "To quit the program press 7" << "\n";
 	cout << "--------------------------------------------------------------------------\n";
 	cout << "Enter choice (1-7): ";
+	
 	cout.flush();																					// to ensure prompt displays
 	return;
 }
