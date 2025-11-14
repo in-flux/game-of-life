@@ -424,18 +424,19 @@ int readMenuChoice()																				// continues asking for input until it r
 	const int MENU_MIN = 1;
 	const int MENU_MAX = 7;
 
+	// Return choice if it saved and is within range
 	while (running)
-	{	// Check if choice saved and is within range
-		if (cin >> choice && 																		
-			(choice >= MENU_MIN && choice <= MENU_MAX))
+	{	
+		if (cin >> choice && 																		// if choice saved and...
+			(choice >= MENU_MIN && choice <= MENU_MAX))												// ... is within range ->
 			{
-				return choice;																		// -> return choice to main
+				return choice;																		
 			}
-			else																					// if not ->
+			else																					// In case of bad input ->
 			{
-				cout << "Error: Enter choice (1-7): ";												// error message
-				cin.clear();																		// clear error flag
-				cin.ignore(numeric_limits<streamsize>::max(), '\n');								// delete bad input
+				cout << "Error: Enter choice (1-7): ";												// -> error message
+				cin.clear();																		// -> clear error flag
+				cin.ignore(numeric_limits<streamsize>::max(), '\n');								// -> delete bad input
 				continue;
 			}
 	}
