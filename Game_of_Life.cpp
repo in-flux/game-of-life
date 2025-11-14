@@ -43,11 +43,11 @@
 	void updateGrid(vector<vector<int>>& grid);															// replaces previous grid with newly updated grid
 
 // Menu
-	void showMenu();                                               											// displays menu
-	int  readMenuChoice();                                         											// reads and returns validated user choice (1–7)
-	void displayInitial(const vector<vector<int>>& initialBoard);    										// (1) display starting state of the board
-	bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName);       					// (2) load a new board from CSV (passed by reference so it can be modified)
-	void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,									// (3) play the game until it halts, showing each generation
+	void showMenu();                                               										// displays menu
+	int  readMenuChoice();                                         										// reads and returns validated user choice (1–7)
+	void displayInitial(const vector<vector<int>>& initialBoard);    									// (1) display starting state of the board
+	bool loadInitialFromCSV(vector<vector<int>>& initialBoard, string& fileName);       				// (2) load a new board from CSV (passed by reference so it can be modified)
+	void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								// (3) play the game until it halts, showing each generation
 						std::vector<int>& aliveList,
 						std::vector<int>& deadList,
 						std::vector<int>& yearsList);  
@@ -88,20 +88,22 @@
 
 int main()
 {
-	string fileName = "board.csv"; 																	// stores the current file name
-	vector<vector<int>> initialBoard = getFileBoard(fileName);										// initial board is board.csv
-    vector<int> aliveList, deadList, yearsList;       												// summary stats across runs
-    vector<vector<vector<int>>> boardsPlayed;         												// store initial boards (for "best initial")
-	vector<string> boardNames;																		// store board file names 
-	if (!initialBoard.empty()) 
-	{
-    boardsPlayed.push_back(initialBoard);
-    boardNames.push_back(fileName); 																// fileName is "board.csv" initially
-	}
-	const int rows = 30, cols = 30;																	// accepted number of rows and columns for randomly generated boards
+	// Variables 
+		string fileName = "board.csv"; 																	// current file name
+		vector<vector<int>> initialBoard = getFileBoard(fileName);										// initial board is board.csv
+		vector<int> aliveList, deadList, yearsList;       												// summary stats across runs
+		vector<vector<vector<int>>> boardsPlayed;         												// initial boards (for "best initial")
+		vector<string> boardNames;																		// board file names 
+		const int rows = 30, cols = 30;																	// accepted number of rows and columns for randomly generated boards
+		bool running = true;																			// whether game is running 
 	
 
-    bool running = true;
+	// If initial board is not empty -> add board information to vectors 
+		if (!initialBoard.empty()) 
+		{
+		boardsPlayed.push_back(initialBoard);
+		boardNames.push_back(fileName); 																	
+		}
 
 	cout << "\nHello! Welcome to the game of life in CMPT 1109. ";
 
@@ -112,33 +114,38 @@ int main()
 
         switch (choice) 
 		{
-            case 1: 																				// displays current initial state
+		// 1) Display current initial state
+            case 1: 																																								
                 displayInitial(initialBoard);
                 break;
 
-            case 2: 																				// loads initial from CSV
-                if (loadInitialFromCSV(initialBoard, fileName)) 									// if successful ->
+		// 2) Load a new initial board from a CSV
+            case 2: 																				
+                if (loadInitialFromCSV(initialBoard, fileName)) 										// success ->
 				{
-					boardsPlayed.push_back(initialBoard);
-					boardNames.push_back(fileName);
+					boardsPlayed.push_back(initialBoard);												// -> save new board data 
+					boardNames.push_back(fileName);														// -> save the new file's name 
 					break;
                 } 
-				else 																				// if failed to load ->
+				else 																					// failure ->
 				{
-                    cout << "Critical error loading board. Exiting program.\n";						// failure message
-					running = false;																// end program
+                    cout << "Critical error loading board. Exiting program.\n";							// -> error message
+					running = false;																	// -> end program
 					break;				
                 }
-            case 3: 																				// plays to halt from current initial board
-                playGameToHalt(initialBoard, aliveList, deadList, yearsList); 						// inside, runs the Life loop using a working copy
+			
+		// 3) Play game to halt from current board
+            case 3: 																					
+                playGameToHalt(initialBoard, aliveList, deadList, yearsList); 							
                 break;
 
+		// 
             case 4: 
-                printSummaryReport(aliveList, deadList, yearsList, boardNames);						// prints a summary report of past games
+                printSummaryReport(aliveList, deadList, yearsList, boardNames);							// prints a summary report of past games
                 break;
 
             case 5: 	
-				{																					// randomly runs according to user inputs
+				{																						// randomly runs according to user inputs
 				// default values passed to the function 
 				const int DEFAULT_NUM_RUNS = 5; 
 				const double DEFAULT_ALIVE_PROB = 0.25;
@@ -148,11 +155,11 @@ int main()
                 break;
 				}
 
-            case 6: 																				// finds best initial board by final alive count
+            case 6: 																					// finds best initial board by final alive count
                 findBestInitial(aliveList, boardsPlayed, boardNames);
                 break;
 
-            case 7: 																				// quit
+            case 7: 																					// quit
                 cout << "Goodbye!\n";
                 running = false;
                 break;
