@@ -579,12 +579,14 @@ void printSummaryReport																				// (4) Show summary of all games play
 	const vector<string>& boardNames                                     							// 		d) initial board file names
 )
 {
+	// Check if no games have been played yet
 	if(aliveList.empty())
 	{
 		cout << "You must play a game before displaying a summary of games played.\n";
 		return;
 	}
 
+	// Check if vectors have different sizes
 	if (aliveList.size() != deadList.size() || aliveList.size() != yearsList.size() ||
     	aliveList.size() != boardNames.size()) 
 	{
@@ -592,7 +594,7 @@ void printSummaryReport																				// (4) Show summary of all games play
     return;
 	}
 
-
+	// Output a summary of each game
 	for (int i = 0; i < aliveList.size(); i++)
 	{
 		cout << "\nGame #: " << (i + 1) << "\n";
