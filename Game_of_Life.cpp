@@ -226,7 +226,7 @@ vector<vector<int>> getFileBoard(const string& fileName)											// takes a fi
 		if (!line.empty())																			// ignores blank lines
 			
 		{
-			gridData.push_back(parseLine(line));													// when line is not empty -> calls parseLine(line) to convert the CSV into a vector of ints, then add that row to the grid
+			gridData.push_back(parseLine(line));													// converts the CSV into a vector of ints, then add that row to the grid
 		}
 	}
  
@@ -241,14 +241,14 @@ vector<vector<int>> getFileBoard(const string& fileName)											// takes a fi
 void displayGrid(const vector<vector<int>>& grid)													// takes the 2D grid as a const reference and prints it 
 {
 	for (const auto& row : grid)																	// loops through each row in the grid
-	{																								// outer for each loop begins
+	{																								
 		for (int val : row)																			// loops through each cell value in that row
-		{																							// inner for each loop begins
+		{																							
 			if (val == 1) cout << "o ";																// if cell is alive -> prints "o " (space after helps make the cells look nicer)
 			else cout << ". ";																		// if cell is dead -> prints ". "
-		}																							// inner for each loop ends
+		}																							
 		cout << '\n';																				// when finished printing one row, starts a new line 
-	}																								// outer for each loop ends 
+	}																								 
 }
 
 
@@ -265,18 +265,19 @@ void displayLifeCount(const pair<int,int>& cellLife)												// takes in a pa
 
 pair<int, int> getLifeCount(const vector<vector<int>>& grid)										// takes the 2D grid and returns a pair: 1st variable is the number of living cells, 2nd is the number of dead cells
 {
-	int livingCells = 0;																			// start living cells counter at 0
-	int deadCells = 0;																				// start dead cells counter at 0
+	// Cell state counters
+		int livingCells = 0;																			
+		int deadCells = 0;																			
  
  
 	for (const auto& row : grid)																	// loops through each row of the grid
-	{																								// outer for each loop begins
+	{																								
 		for (int cell : row)																		// loops through each cell in the row 
-		{																							// inner for each loop begins
-			if (cell == 1) livingCells++;															// if cell is alive (value is 1) -> add 1 to living cells counter
-			else deadCells++;																		// if cell is dead (value is 0) -> add 1 to dead cells counter
-		}																							// inner for each loop ends
-	}																								// outer for each loop ends
+		{																							
+			if (cell == 1) livingCells++;															// if cell is alive -> add 1 to living cells counter
+			else deadCells++;																		// if cell is dead -> add 1 to dead cells counter
+		}																							
+	}																								
  
  
 	return make_pair(livingCells, deadCells);														// returns the number of living and dead cells as a pair (to organize similar variables)
@@ -285,20 +286,21 @@ pair<int, int> getLifeCount(const vector<vector<int>>& grid)										// takes t
 
 
 
-int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row)							// takes the grid and a specific cell location and returns how many of the cell's 8 surrounding neighbours are alive
+int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row)							// takes the grid and a specific cell location, returns how many of the cell's 8 surrounding neighbours are alive
 {
-	int livingNeighbors = 0;																		// starts the living neighbours counter at 0
+	// Living neighbors counter
+	int livingNeighbors = 0;																		
  
  
 	for (int xDir = -1; xDir <= 1; xDir++)															// column offsets: -1 left, 0 same, +1 right
 	{
 		for (int yDir = -1; yDir <= 1; yDir++)														// row offsets:    -1 up,   0 same, +1 down
-		{																							// for loop begins
+		{																							
 			if (isInBounds(grid, col, row, xDir, yDir))												// if neighbour cell position actually exists in the grid and is not the cell itself ->
 			{
 				if (grid[row + yDir][col + xDir] == 1) livingNeighbors++;							// -> increase living neighbours counter by 1
 			}
-		}																							// for loop ends 
+		}																							
 	}
 	return livingNeighbors;																			// returns the number of cell's living neighbours
 }
@@ -308,7 +310,7 @@ int countLivingNeighbors(const vector<vector<int>>& grid, int col, int row)					
 
 bool isInBounds(const vector<vector<int>>& grid, int col, int row, int xDir, int yDir)				// checks whether a position is valid inside the grid, as well as whether it is the cell's neighbour (not the cell itself)
 {
-	if (xDir == 0 && yDir == 0) return false;														// if both directions are 0 -> not a neighbour, the cell itself, returns false 
+	if (xDir == 0 && yDir == 0) return false;														// if both directions are 0: not a neighbour, the cell itself -> returns false 
 	if (row + yDir < 0) return false;																// off the top edge 
 	if (col + xDir < 0) return false;																// off the left edge
 	if (row + yDir >= grid.size()) return false;													// off the bottom edge
@@ -329,13 +331,13 @@ int updateCell(int cellState, int livingNeighbors)													// takes the curr
 	if (cellState == 1)																				
 	{
 		// stays alive only with 2-3 neighbours 
-		if (livingNeighbors >= minSurvivalValue && livingNeighbors <= maxSurvivalValue)				// if living cell has 2-3 neighbours ->
+		if (livingNeighbors >= minSurvivalValue && livingNeighbors <= maxSurvivalValue)				
 		{
-			return 1;																				// -> remains alive
+			return 1; // -> birth																				
 		}
-		else																						// if living cell does not have 2-3 neighbours ->
+		else																						
 		{
-			return 0;																				// -> dies 
+			return 0; // -> dies																			
 		}
 	}
 
@@ -343,13 +345,13 @@ int updateCell(int cellState, int livingNeighbors)													// takes the curr
 	else																							
 	{
 		// new birth if exactly 3 neighbours	
-		if (livingNeighbors == reproductionValue)													// if dead cell has exactly 3 neighbours ->
+		if (livingNeighbors == reproductionValue)													
 		{
-			return 1;																				// -> becomes alive ("birth")
+			return 1; // -> birth																	
 		}
-		else																						// otherwise ->
+		else																						
 		{
-			return 0;																				// -> remains dead 
+			return 0; // remains dead																				
 		}
 	}
 }
@@ -419,10 +421,13 @@ int readMenuChoice()																				// continues asking for input until it r
 	bool running = true;																			// flag for while loop 
 	int choice = -1;																				// holds user input
 
+	const int MENU_MIN = 1;
+	const int MENU_MAX = 7;
+
 	while (running)
-	{
-		if (cin >> choice && 																		// if choice saved and...
-			(choice >= 1 && choice <= 7))
+	{	// Check if choice saved and is within range
+		if (cin >> choice && 																		
+			(choice >= MENU_MIN && choice <= MENU_MAX))
 			{
 				return choice;																		// -> return choice to main
 			}
