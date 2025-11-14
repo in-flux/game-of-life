@@ -3,12 +3,12 @@
 	#include <fstream>																					// reading and writing files
 	#include <vector>																					// using vectors instead of 2D arrays for simpler dynamic storage
 	#include <string>																					// for string manipulations
-	#include <sstream>																					// for stoi (converting from string to integer)
+	#include <sstream>																					// to convert from string to integer (stoi)
 	#include <utility>																    				// for pairs of variables
-	#include <thread>																					// for pausing program between iterations
-	#include <chrono>																					// used to pause program for a specific wait time
+	#include <thread>																					// to pause between iterations
+	#include <chrono>																					// to pause for a specific wait time
 	#include <limits>																					// to flush bad input
-	#include <random>																					// for random number generation 
+	#include <random>																					// to generate random numbers 
 
 
 
@@ -139,38 +139,45 @@ int main()
                 playGameToHalt(initialBoard, aliveList, deadList, yearsList); 							
                 break;
 
-		// 
+		// 4) Print a report summarizing past games
             case 4: 
-                printSummaryReport(aliveList, deadList, yearsList, boardNames);							// prints a summary report of past games
+                printSummaryReport(aliveList, deadList, yearsList, boardNames);							
                 break;
 
+		// 5) Randomly run according to user inputs
             case 5: 	
-				{																						// randomly runs according to user inputs
-				// default values passed to the function 
-				const int DEFAULT_NUM_RUNS = 5; 
-				const double DEFAULT_ALIVE_PROB = 0.25;
+				{	
+					// default values passed to the function 																					
+						const int DEFAULT_NUM_RUNS = 5; 
+						const double DEFAULT_ALIVE_PROB = 0.25;
 
-                randomPlayRepeat(DEFAULT_NUM_RUNS, DEFAULT_ALIVE_PROB, rows, cols,
-                                 aliveList, deadList, yearsList, boardsPlayed, boardNames);
-                break;
+					randomPlayRepeat(DEFAULT_NUM_RUNS, DEFAULT_ALIVE_PROB, 
+									rows, cols,
+									aliveList, deadList, yearsList, 
+									boardsPlayed, boardNames);
+					break;
 				}
-
-            case 6: 																					// finds best initial board by final alive count
+		// 6) Find best initial board by number of cells alive at game's end
+            case 6: 																					
                 findBestInitial(aliveList, boardsPlayed, boardNames);
                 break;
 
-            case 7: 																					// quit
+		// 7) Quit 
+            case 7: 																					
                 cout << "Goodbye!\n";
                 running = false;
                 break;
 
+		// Other input
             default:
                 cout << "ERROR\n";
                 break;
         }
 
-        cout << "\n"; 																				// space between menu cycles
-    } while (running);
+        cout << "\n"; 																				
+
+    } 
+	while (running);
 
     return 0;
 }
@@ -389,7 +396,7 @@ void updateGrid(vector<vector<int>> &grid)															// takes the current gr
 
 // Simone: Menu UI functions
 
-void showMenu()																						// displays menu of options 
+void showMenu()																						 
 {
 	cout << "What would you like to do?" << "\n";
 	cout << "--------------------------------------------------------------------------\n";
