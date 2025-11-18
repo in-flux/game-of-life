@@ -667,6 +667,7 @@ void randomPlayRepeat																				// (5) randomly play the game several t
     vector<string>& boardNames
 )
 {
+	// Get the number of times the game will randomly play and validate input
 	cout << "Input the number of times you'd like to randomly play the game: ";
     while (!(cin >> numRuns) || numRuns <= 0) 
 	{
@@ -676,6 +677,7 @@ void randomPlayRepeat																				// (5) randomly play the game several t
         cout << "Try again: ";
     }
 
+	// Get probability of cells being alive and validate input
     cout << "Input the probability of a living cell (e.g. 0.25): ";
     while (!(cin >> aliveProbability) || aliveProbability < 0.0 || aliveProbability > 1.0) 
 	{
@@ -685,6 +687,7 @@ void randomPlayRepeat																				// (5) randomly play the game several t
         cout << "Try again: ";
     }
 
+	// Run random games
 	for (int i = 0; i < numRuns; ++i)
 	{
 		auto randBoard = makeRandomBoard(rows, cols, aliveProbability);
@@ -715,9 +718,10 @@ void findBestInitial																				// (6) find best initial board by final 
         return;
     }
 
-	int maxAlive = aliveList[0];
-	int maxPos = 0; 
+	int maxAlive = aliveList[0];																	// will hold the number of cells alive at the end of the best initial board
+	int maxPos = 0; 																				// will hold the position of the best initial board
 
+	// Find best initial board
 	for (int i = 0; i < aliveList.size(); i++)
 	{
 		if (aliveList[i] > maxAlive)
@@ -727,6 +731,7 @@ void findBestInitial																				// (6) find best initial board by final 
 		}
 	}
 
+	// Output results
 	cout << "Best initial board: " << boardNames[maxPos] << "\n";
 	displayGrid(boardsPlayed[maxPos]);
 	cout << "Finished with " << maxAlive << " cells alive\n";
