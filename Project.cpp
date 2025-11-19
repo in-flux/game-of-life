@@ -1,3 +1,11 @@
+/*
+    Authors:     Simone Angelbeck and James O'Neill
+    Course:      CMPT 1109 – Applied Computing Project
+    Purpose:     Implement Conway’s Game of Life with a menu-driven interface.
+    Date:        Nov 19, 2025
+*/
+
+
 // Libraries 
 	#include <iostream>																					// input-output
 	#include <fstream>																					// reading and writing files
@@ -16,13 +24,6 @@
 
 // Namespace 
 	using namespace std;																				// to clean up code
-
-
-
-
-
-// Global constant
-	constexpr int WAIT_MS = 500;																		// milliseconds between iterations 
 
 
 
@@ -500,6 +501,8 @@ void playGameToHalt(const std::vector<std::vector<int>>& initialBoard,								//
                     std::vector<int>& deadList,
                     std::vector<int>& yearsList)								
 {
+	constexpr int WAIT_MS = 500;																	// wait time between iterations
+	
     if (initialBoard.empty()) 																		// check if initial board is empty ->
 	{
         cout << "No initial board loaded. Choose option 2 first.\n";								// -> error message
@@ -579,6 +582,8 @@ void printSummaryReport																				// (4) Show summary of all games play
 	const vector<string>& boardNames                                     							// 		d) initial board file names
 )
 {
+	constexpr int WAIT_MS = 500;																	// wait time between iterations
+	
 	// Check if no games have been played yet
 	if(aliveList.empty())
 	{
@@ -667,6 +672,8 @@ void randomPlayRepeat																				// (5) randomly play the game several t
     vector<string>& boardNames
 )
 {
+	constexpr int WAIT_MS = 500;																	// wait time between iterations
+	
 	// Get the number of times the game will randomly play and validate input
 	cout << "Input the number of times you'd like to randomly play the game: ";
     while (!(cin >> numRuns) || numRuns <= 0) 
