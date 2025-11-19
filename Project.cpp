@@ -17,6 +17,7 @@
 	#include <chrono>																					// to pause for a specific wait time
 	#include <limits>																					// to flush bad input
 	#include <random>																					// to generate random numbers 
+	#include <cstdlib>																					// for system ("clear") 
 
 
 
@@ -245,8 +246,8 @@ void displayGrid(const vector<vector<int>>& grid)													// takes the 2D gr
 	{																								
 		for (int val : row)																			// loops through each cell value in that row
 		{																							
-			if (val == 1) cout << "o ";																// if cell is alive -> prints "o " (space after helps make the cells look nicer)
-			else cout << ". ";																		// if cell is dead -> prints ". "
+			if (val == 1) cout << "1 ";																// if cell is alive -> prints "o " (space after helps make the cells look nicer)
+			else cout << "0 ";																		// if cell is dead -> prints ". "
 		}																							
 		cout << '\n';																				// when finished printing one row, starts a new line 
 	}																								 
