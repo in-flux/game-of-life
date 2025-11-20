@@ -118,8 +118,6 @@ int main()
             case 2: 																				
                 if (loadInitialFromCSV(initialBoard, fileName)) 										// success ->
 				{
-					boardsPlayed.push_back(initialBoard);												// -> save new board data 
-					boardNames.push_back(fileName);														// -> save the new file's name 
 					break;
                 } 
 				else 																					// failure ->
