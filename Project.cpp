@@ -98,14 +98,7 @@ int main()
 		vector<string> boardNames;																		// board file names 
 		const int rows = 30, cols = 30;																	// accepted number of rows and columns for randomly generated boards
 		bool running = true;																			// whether game is running 
-	
 
-	// If initial board is not empty -> add board information to vectors 
-		if (!initialBoard.empty()) 
-		{
-		boardsPlayed.push_back(initialBoard);
-		boardNames.push_back(fileName); 																	
-		}
 
 	cout << "\nHello! Welcome to the game of life in CMPT 1109. ";
 
@@ -138,6 +131,12 @@ int main()
 			
 		// 3) Play game to halt from current board
             case 3: 																					
+				if (initialBoard.empty())
+				{
+					cout << "No initial board loaded. Choose option 2 first.\n";
+					break;
+				}
+				recordRun(initialBoard, fileName, boardsPlayed, boardNames);
                 playGameToHalt(initialBoard, aliveList, deadList, yearsList); 							
                 break;
 
@@ -700,9 +699,8 @@ void randomPlayRepeat																				// (5) randomly play the game several t
 	{
 		auto randBoard = makeRandomBoard(rows, cols, aliveProbability);
 
-		boardsPlayed.push_back(randBoard);
-		string name = ("Random_" + to_string(i+1));
-		boardNames.push_back(name);
+		string name = "Random_" + to_string(i + 1);
+		recordRun(randBoard, name, boardsPlayed, boardNames);
 
 		playGameToHalt(randBoard, aliveList, deadList, yearsList);
 	}
