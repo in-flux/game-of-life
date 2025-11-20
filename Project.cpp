@@ -2,7 +2,7 @@
     Authors:     Simone Angelbeck and James O'Neill
     Course:      CMPT 1109 – Applied Computing Project
     Purpose:     Implement Conway’s Game of Life with a menu-driven interface.
-    Date:        Nov 19, 2025
+    Due date:    Nov 20, 2025
 */
 
 
